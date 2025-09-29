@@ -1,0 +1,45 @@
+import pandas as pd
+import pywhatkit as kit
+import time
+
+#  Excel file path
+data = pd.read_excel(r"C:\Users\Maddula Dinesh Reddy\OneDrive\Documents\Book1.xlsx")
+
+# Your message template
+message_template = """Hello 👋 {name}
+
+Thank you for showing interest in ASN Creative Agency! 🚀
+We’d love to know more about your requirements so we can provide you with the best creative and technical solutions.
+
+Could you please share a few details?
+- What kind of services are you looking for? (Web/App Development, Branding, Marketing, etc.)
+- Do you have specific goals or timelines in mind?
+
+
+- Any references or ideas you’d like us to consider?
+
+Once we have your inputs, our team will connect with you at a convenient time for a call.
+
+Looking forward to collaborating with you,  
+Team ASN Creative Agency
+"""
+
+# Loop through all contacts
+for index, row in data.iterrows():
+    name = str(row['name']).title()                    #it capitals first letter in name
+    message = message_template.format(name=name)
+    phone = str(row['phone']).strip().replace(" ", "") # Ensure it's a string
+    if not phone.startswith("+"):
+        phone = "+91" + phone                          #country code
+
+    print(f"Sending {index} message to {row} ({phone})...")
+
+    try:
+        # Send instantly (opens WhatsApp Web)
+        kit.sendwhatmsg_instantly(phone, message, wait_time=15, tab_close=True)
+
+        # Delay between messages to avoid WhatsApp restrictions
+        time.sleep(30)
+
+    except Exception as e:
+        print(f"Failed to send message to {name} ({phone}): {e}")
